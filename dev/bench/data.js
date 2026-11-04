@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1793756876377,
+  "lastUpdate": 1793816670179,
   "repoUrl": "https://github.com/icegatetech/icegate",
   "entries": {
     "IceGate Benchmarks": [
@@ -15023,6 +15023,162 @@ window.BENCHMARK_DATA = {
             "name": "end_to_end/write_then_read",
             "value": 2061814001,
             "range": "± 55001219",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "s.prosvirnin@triplecloud.team",
+            "name": "Sergey Prosvirnin",
+            "username": "s-prosvirnin"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "137e24f61da54f787e76fbc87fc09f59921b6f7f",
+          "message": "feat(ingest): store the deployment environment of each operation (#218)\n\n* New Features\n* Added the `environment` column to the `operations` table, filled from\nthe resource attribute `deployment.environment.name` or, when it is\nabsent, from `deployment.environment`. `migrate create` adds the column\nto existing tables in place, and rows written earlier read it as NULL.\n* Bug Fixes\n* Fixed the bundled OpenTelemetry Collector configurations overwriting\nthe deployment environment sent by a client.\n* Chores\n* Expanded CI triggers to changes in the Kubernetes collector\nconfiguration.\n\n<!-- This is an auto-generated comment: release notes by coderabbit.ai\n-->\n\n<!-- coderabbit-ai-generated:v1 -->\n\n## Summary by CodeRabbit\n\n* **New Features**\n* Operations now include an environment value derived from deployment\nresource attributes, with support for both current and legacy attribute\nnames.\n* Environment data can be queried and filtered, including across schema\nupgrades.\n* **Bug Fixes**\n* Existing operations data remains available after upgrades; rows\nwithout an environment value return `NULL`.\n* Collector configuration now preserves the existing environment\nattribute while applying a default for Kubernetes deployments.\n\n<!-- end of auto-generated comment: release notes by coderabbit.ai -->",
+          "timestamp": "2026-11-04T22:08:32+04:00",
+          "tree_id": "1b63d221296b90cd4845c148fd3481843d3e16bd",
+          "url": "https://github.com/icegatetech/icegate/commit/137e24f61da54f787e76fbc87fc09f59921b6f7f"
+        },
+        "date": 1793816669747,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "log_stream_queries/simple_selector",
+            "value": 2417255,
+            "range": "± 65301",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "log_stream_queries/multiple_matchers",
+            "value": 2497785,
+            "range": "± 29289",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "log_stream_queries/attribute_access",
+            "value": 2840989,
+            "range": "± 8780",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "log_stream_queries/line_filter_contains",
+            "value": 2546907,
+            "range": "± 10261",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "log_stream_queries/line_filter_regex",
+            "value": 2565108,
+            "range": "± 13582",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "range_aggregations/count_over_time",
+            "value": 5048437,
+            "range": "± 19010",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "range_aggregations/rate",
+            "value": 5120179,
+            "range": "± 29022",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "range_aggregations/bytes_over_time",
+            "value": 6043578,
+            "range": "± 22160",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "range_aggregations_unwrap/sum_over_time_unwrap",
+            "value": 6990171,
+            "range": "± 41230",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "range_aggregations_unwrap/avg_over_time_unwrap",
+            "value": 7036620,
+            "range": "± 55071",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "range_aggregations_unwrap/quantile_over_time",
+            "value": 6979028,
+            "range": "± 26358",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "vector_aggregations/sum_no_grouping",
+            "value": 5282861,
+            "range": "± 16593",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "vector_aggregations/sum_by_single_label",
+            "value": 7884255,
+            "range": "± 84756",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "vector_aggregations/avg_by_multiple_labels",
+            "value": 7848648,
+            "range": "± 20256",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "vector_aggregations/sum_without",
+            "value": 9396353,
+            "range": "± 31853",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "write_performance/small_batches",
+            "value": 2591431375,
+            "range": "± 166169305",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "write_performance/large_batches",
+            "value": 1101076608,
+            "range": "± 1828457",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "write_performance/concurrent_topics",
+            "value": 3793209693,
+            "range": "± 232503249",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "read_performance/list_segments",
+            "value": 3569120,
+            "range": "± 10197",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "read_performance/read_single_segment",
+            "value": 2792717,
+            "range": "± 26539",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "read_performance/list_segments_count",
+            "value": 3568280,
+            "range": "± 17489",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "end_to_end/write_then_read",
+            "value": 2711240637,
+            "range": "± 72366650",
             "unit": "ns/iter"
           }
         ]
