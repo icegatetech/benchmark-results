@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1793458095802,
+  "lastUpdate": 1793756876377,
   "repoUrl": "https://github.com/icegatetech/icegate",
   "entries": {
     "IceGate Benchmarks": [
@@ -14867,6 +14867,162 @@ window.BENCHMARK_DATA = {
             "name": "end_to_end/write_then_read",
             "value": 2732771655,
             "range": "± 79087647",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "s.prosvirnin@triplecloud.team",
+            "name": "Sergey Prosvirnin",
+            "username": "s-prosvirnin"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "9410084dfa4cd6d033749b8d47b2c04bf2a50960",
+          "message": "feat(maintain): add new optional columns to every existing table on migrate (#217)\n\n* New Features\n* Added the optional columns the schema appends at its end to every\nexisting table on `migrate create` and `migrate upgrade`, not only to\n`prices`.\n* Added writing into a table that already has columns the running\nrelease does not know: the Shifter, compaction and the price crawler\nfill them with NULL, so the migration can run before the new release\nrolls out.\n* Added a table reload to the Shifter when its batches carry a column\nthe cached table lacks, so writes resume right after a migration; the\nshift task fails at once if the reloaded table still lacks the column.\n* Added the committed WAL offset to the snapshot a migration commits, so\nthe Shifter resumes from it instead of replaying the WAL.\n* Expanded `migrate create` to report every table with incompatible\nschema drift in one error while still creating and migrating the rest.\n* Added refusal of a write whose batch columns do not match the table\nschema by position, name, type and nullability.\n* Documentation\n* Documented that both migrate commands append the trailing optional\ncolumns to existing tables.\n* Chores\n* Updated the iceberg-rust fork to the revision that lets an append\nsnapshot carry a summary property over from the snapshot it replaces.\n\n<!-- This is an auto-generated comment: release notes by coderabbit.ai\n-->\n<!-- coderabbit-ai-generated:v1 -->\n\n## Summary by CodeRabbit\n\n* **New Features**\n* Migrations can add compatible trailing optional columns to existing\ntables while preserving data and committed WAL offsets.\n* Writes and compaction adapt batches to the table’s current schema,\nfilling missing optional fields with NULLs.\n* Ingestion can refresh stale table schemas and retry applicable writes.\n\n* **Bug Fixes**\n* Incompatible schema changes and field-ID conflicts are reported for\nmanual migration.\n* Writes reject batches with columns or required fields that do not\nmatch the table schema.\n  * Compaction preserves values and offsets across schema changes.\n\n* **Documentation**\n* Clarified migration guidance and added instructions for assigning IDs\nto new optional fields.\n<!-- end of auto-generated comment: release notes by coderabbit.ai -->",
+          "timestamp": "2026-11-04T05:14:14+04:00",
+          "tree_id": "e5dd7b0a5b23db66e82b9fe49161dc16a8fc4fc2",
+          "url": "https://github.com/icegatetech/icegate/commit/9410084dfa4cd6d033749b8d47b2c04bf2a50960"
+        },
+        "date": 1793756875950,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "log_stream_queries/simple_selector",
+            "value": 1613184,
+            "range": "± 85813",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "log_stream_queries/multiple_matchers",
+            "value": 1604253,
+            "range": "± 50296",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "log_stream_queries/attribute_access",
+            "value": 1829138,
+            "range": "± 72153",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "log_stream_queries/line_filter_contains",
+            "value": 1657997,
+            "range": "± 56739",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "log_stream_queries/line_filter_regex",
+            "value": 1601704,
+            "range": "± 18976",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "range_aggregations/count_over_time",
+            "value": 3125549,
+            "range": "± 74169",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "range_aggregations/rate",
+            "value": 3179450,
+            "range": "± 41234",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "range_aggregations/bytes_over_time",
+            "value": 3733420,
+            "range": "± 55605",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "range_aggregations_unwrap/sum_over_time_unwrap",
+            "value": 4499834,
+            "range": "± 74518",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "range_aggregations_unwrap/avg_over_time_unwrap",
+            "value": 4486197,
+            "range": "± 71427",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "range_aggregations_unwrap/quantile_over_time",
+            "value": 4507912,
+            "range": "± 131438",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "vector_aggregations/sum_no_grouping",
+            "value": 3425704,
+            "range": "± 47511",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "vector_aggregations/sum_by_single_label",
+            "value": 4875620,
+            "range": "± 93321",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "vector_aggregations/avg_by_multiple_labels",
+            "value": 4994901,
+            "range": "± 97331",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "vector_aggregations/sum_without",
+            "value": 6079854,
+            "range": "± 143275",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "write_performance/small_batches",
+            "value": 2410934349,
+            "range": "± 103791153",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "write_performance/large_batches",
+            "value": 869538168,
+            "range": "± 9337605",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "write_performance/concurrent_topics",
+            "value": 3389760242,
+            "range": "± 145591157",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "read_performance/list_segments",
+            "value": 2183813,
+            "range": "± 23490",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "read_performance/read_single_segment",
+            "value": 1743895,
+            "range": "± 33356",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "read_performance/list_segments_count",
+            "value": 2256819,
+            "range": "± 46876",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "end_to_end/write_then_read",
+            "value": 2061814001,
+            "range": "± 55001219",
             "unit": "ns/iter"
           }
         ]
