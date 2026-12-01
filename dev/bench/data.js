@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1793816670179,
+  "lastUpdate": 1796163252416,
   "repoUrl": "https://github.com/icegatetech/icegate",
   "entries": {
     "IceGate Benchmarks": [
@@ -15179,6 +15179,162 @@ window.BENCHMARK_DATA = {
             "name": "end_to_end/write_then_read",
             "value": 2711240637,
             "range": "± 72366650",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "mineev@triplecloud.team",
+            "name": "Evgeniy Mineev",
+            "username": "frisbeeman"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "ce61672739e6209fe83d345c4231d30486d67a93",
+          "message": "feat(query): serve an OpenSearch-compatible API for OpenSearch Dashboards and Grafana (#219)\n\n* New Features\n* Added an OpenSearch-compatible API to the query service on its own\nlistener, configured by the new `opensearch` section. The tenant comes\nfrom `x-scope-orgid`.\n* Added the startup and discovery endpoints OpenSearch Dashboards and\nGrafana call: the main response, `_cluster` and `_nodes` polls with\n`filter_path`, `_resolve/index`, `_settings`, `_mapping`, `_field_caps`\n(MAP keys listed through a per-tenant enumeration cache), `_cat/indices`\nwith per-tenant counts and `_cat/plugins`.\n* Added system indices stored per tenant in object storage behind an\nETag-swapped pointer: saved objects, aliases, hidden indices, `_bulk`,\n`_mget`, the counter script, search with sort, paging, source filtering,\nstandard-analyzer text matching, stateless scroll cursors and collection\nof superseded snapshot objects.\n* Added search over the data indices through tenant-scoped DataFusion\nplans: the Query DSL (terms, ranges, full-text, `regexp`),\n`query_string` through a generated Lucene parser (new\n`icegate-query-grammar` crate), `search_after` paging, `fields`,\n`docvalue_fields`, tracked totals and `_msearch`.\n* Added aggregations: `date_histogram`, `terms`, `histogram`, `range`,\n`date_range`, `filters`, `filter`, nested bucket aggregations, plain\nmetrics, exact `cardinality`, `percentiles`, `percentile_ranks`,\n`extended_stats`, `top_hits`, pipeline aggregations, `nested`, and\nrecognized arithmetic, moving-function, trace-latency and\ntrace-last-updated scripts computed natively. Every request's memory is\nbounded by a spilling pool.\n* Added PPL at `/_plugins/_ppl` from the vendored OpenSearch PPL\ngrammar: source, where, fields, sort, head, eval, rename, the function\nlibrary, stats, top, rare, dedup, timechart, bin, describe, parse,\nfillnull, join, subsearches, eventstats, streamstats and append,\nrendered as JSON, viz, csv or raw, with DataFusion explain.\n* Added profile indices over the existing tables: spans as\n`otel-v1-apm-span-000001` aliased `otel-v1-apm-span` with encoded fields\nand `traceGroup*` derived from each trace's root span, and\n`ss4o_logs-icegate-default`, `ss4o_traces-icegate-default` and\n`ss4o_metrics-icegate-default` with a metric `value`, a `time` alias and\n`buckets`. PPL reads the ss4o indices with filters lowered onto the\nnative columns.\n* OpenSearch Dashboards 3.9 Discover, Visualize, Trace Analytics (span\nlist, Traces table, trace detail, associated logs), Metrics and the PPL\nquery bar work against the stand, as do Grafana's OpenSearch datasource\nlog search, aggregations, trace list and trace view.\n* Configuration\n* Added the OpenSearch listener port, the system-index store and the\nrequest limits to the Helm chart and to the Docker Compose stand, and\nprovisioned the stand's Grafana OpenSearch datasources and an OpenSearch\nDashboards service.\n* Added trace, sum and histogram generators beside the log generator in\nthe Compose `load` profile.\n* Documentation\n* Documented the OpenSearch listener in the query READMEs, with the\nQuery DSL, PPL and system-index deep-dives beside their code, and listed\nthe API, its trademarks and the new crate in the root README.\n* Tests\n* Added integration tests pinning client-shaped requests, tenant\nisolation, the saved-object migration sequences and the trust PPL\nstatements.\n* Added a Playwright end-to-end suite (`scripts/opensearch-e2e`) driving\nOpenSearch Dashboards and Grafana against the Compose stand: 38 of 38\npass on a fresh stand.\n* Chores\n* Shared the tenant-scoped catalog from `engine` and named the promoted\nresource keys once in `icegate-common` for ingest and query.",
+          "timestamp": "2026-12-02T01:21:52+04:00",
+          "tree_id": "32dd0f6d9048e25cb18c54f9de63a02c0c907485",
+          "url": "https://github.com/icegatetech/icegate/commit/ce61672739e6209fe83d345c4231d30486d67a93"
+        },
+        "date": 1796163252019,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "log_stream_queries/simple_selector",
+            "value": 2393182,
+            "range": "± 59901",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "log_stream_queries/multiple_matchers",
+            "value": 2711055,
+            "range": "± 143047",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "log_stream_queries/attribute_access",
+            "value": 2828289,
+            "range": "± 34446",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "log_stream_queries/line_filter_contains",
+            "value": 2506300,
+            "range": "± 19162",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "log_stream_queries/line_filter_regex",
+            "value": 2698024,
+            "range": "± 73990",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "range_aggregations/count_over_time",
+            "value": 5374384,
+            "range": "± 146571",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "range_aggregations/rate",
+            "value": 5104240,
+            "range": "± 33367",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "range_aggregations/bytes_over_time",
+            "value": 6269361,
+            "range": "± 154214",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "range_aggregations_unwrap/sum_over_time_unwrap",
+            "value": 7047996,
+            "range": "± 83820",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "range_aggregations_unwrap/avg_over_time_unwrap",
+            "value": 7032911,
+            "range": "± 81438",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "range_aggregations_unwrap/quantile_over_time",
+            "value": 6987070,
+            "range": "± 72588",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "vector_aggregations/sum_no_grouping",
+            "value": 5396770,
+            "range": "± 34025",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "vector_aggregations/sum_by_single_label",
+            "value": 8156742,
+            "range": "± 223754",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "vector_aggregations/avg_by_multiple_labels",
+            "value": 7889875,
+            "range": "± 76691",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "vector_aggregations/sum_without",
+            "value": 9440976,
+            "range": "± 146138",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "write_performance/small_batches",
+            "value": 2600150055,
+            "range": "± 145892973",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "write_performance/large_batches",
+            "value": 1059873011,
+            "range": "± 3503523",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "write_performance/concurrent_topics",
+            "value": 3577734706,
+            "range": "± 239401623",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "read_performance/list_segments",
+            "value": 3415822,
+            "range": "± 65168",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "read_performance/read_single_segment",
+            "value": 2701011,
+            "range": "± 93344",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "read_performance/list_segments_count",
+            "value": 3336286,
+            "range": "± 142588",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "end_to_end/write_then_read",
+            "value": 2588219400,
+            "range": "± 56081121",
             "unit": "ns/iter"
           }
         ]
