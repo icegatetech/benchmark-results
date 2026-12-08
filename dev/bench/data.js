@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796163252416,
+  "lastUpdate": 1796736776426,
   "repoUrl": "https://github.com/icegatetech/icegate",
   "entries": {
     "IceGate Benchmarks": [
@@ -15335,6 +15335,162 @@ window.BENCHMARK_DATA = {
             "name": "end_to_end/write_then_read",
             "value": 2588219400,
             "range": "± 56081121",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "mineev@triplecloud.team",
+            "name": "Evgeniy Mineev",
+            "username": "frisbeeman"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "fc1889807031809146e6cc9dfcd05dedbb1124fe",
+          "message": "feat: link job tasks, WAL segments and snapshots both ways through task baggage (#224)\n\nStacked on #223 (jobs view). Needs icegatetech/jobmanager#12, which now\ngives every task a key-value baggage that jobmanager stores and returns\nbut never interprets.\n\nAn operator can now walk the pipeline both ways: from WAL segments to\nthe shift task that read them and the snapshot its commit wrote, and\nfrom any snapshot back to the job, run and task that wrote it. The\nconsole takes these links from task baggage and from three snapshot\nsummary properties, no longer from decoding payloads or matching\noffsets.\n\n## Keys (`icegate_common::job_baggage`)\n\nDefined once, with typed write and strict parse helpers.\n\n| Key | Written | For | Value |\n|---|---|---|---|\n| `icegate.trace.id` | task start | every task in every pool | the\nexecution's trace id |\n| `icegate.wal.topic` | definition | shift tasks, the shift commit task\n| WAL topic |\n| `icegate.wal.offsets` | definition | shift task: covering range;\ncommit task: its exact run | `first-last`, inclusive |\n| `icegate.wal.segments` | definition | shift tasks | segment count |\n| `icegate.table` | definition | shift commit, data and manifest\ncompaction | table |\n| `icegate.snapshot.id` | execution | shift commit, both compactions,\nafter a successful commit | committed snapshot id |\n\nSnapshot summary properties: `icegate.job.code`,\n`icegate.job.iteration`, `icegate.job.task`.\n\n## Writers\n\n- **Trace id:** all five pools register `TraceStartBaggage`: ingest\nshift, plus maintain compaction, GC, WAL cleanup and pricing. It records\nthe execution span's trace id in the same write that starts the task.\n- **Shift planning:** shift tasks get their topic, the range covering\nwhat they read, and a segment count. The commit task gets its topic, its\nexact run and the job's own table.\n- **Commits:** the shift commit, data compaction and manifest compaction\neach name their own task in the snapshot summary, then record the\nsnapshot id. Compaction still copies only `icegate.queue.offset` from\nthe snapshot it replaces; a test pins that a compaction snapshot names\nthe compaction task, not the shift task.\n- **Best effort:** if jobmanager refuses a baggage entry, icegate logs a\nwarning; a refusal never fails a plan, shift or commit.\n- **No snapshot back:** a commit response without a current snapshot\nfails the task instead of recording no id. A retry finds the offset\nalready committed (shift), or ends Aborted or Skipped (compaction), so\nno data is duplicated.\n- **Payload change:** `ShiftInput.trace_context` is gone; it was written\nand never read, and a payload queued before this change still decodes.\nThe span links carried in `CommitInput`, `ShiftOutput`, `RewriteInput`\nand `ManifestCompactInput` stay.\n\n## Console\n\n- **Run page:** each task gets a Baggage column.\n- Known keys render as links: the trace, the segment range on the queue\npages (\"N segments within #first–#last\"), and the snapshot page. Each\nlink is shown only after the target is found within\n`LINK_CHECK_TIMEOUT`.\n  - Keys the console doesn't know show as plain text.\n- This replaces `find_commit_snapshot`'s offset matching and the segment\nlinks taken from payloads. The trace link now reads `icegate.trace.id`\ninstead of jobmanager's removed `execution_trace_id`.\n- **Snapshot page:** \"Written by\" names the job, run and task, with the\ntask id shortened and copyable.\n- With a jobs section configured, it links through the new\n`/jobs/run?job=&iteration=&task=`, which answers 303 to\n`/jobs/{service}/{job}/runs/{n}#task-{id}`.\n  - Without a jobs section, it is plain text.\n  - A malformed query answers 400 (new `ConsoleError::BadRequest`).\n- **Older data:** runs and snapshots written before this change show no\nlinks; job state is short-lived, so they age out.\n\n## Compatibility\n\n- The jobmanager pin moves from `6eec50e` to `4fa978b`\n(`feat/job-state-reader` with baggage), and the `trace-otel` feature is\ndropped.\n- Upgrading means moving all workers of a pool at once: per\njobmanager#12, older workers drop baggage when they rewrite job state.\n- An empty shift commit now returns an error instead of 0 rows.\nProduction can't reach it, because the planner never schedules an empty\ncommit.\n- No config field, port or service URL changes; neither deployment (Helm\nor Compose) is touched.\n\n## Before merging\n\n- [ ] Re-pin `jobmanager` from `4fa978b` to the merge commit of\nicegatetech/jobmanager#12, then re-run the ingest and maintain\nintegration tests.\n- [ ] The skaffold Tempo trace link is still unchecked (carried from\n#223).\n\n## Follow-ups, not in this PR\n\n- Manifest compaction reloads the table after committing in\n`count_output_manifests`; this was already the case before this PR.\n- A retried commit naming the same task id relies on jobmanager keeping\na task's id across attempts; no icegate test pins that.\n- `parse_snapshot_id` accepts `-0` and leading zeros, the same shape\nrule the offsets follow.\n\n## Test plan\n\n- [x] `cargo test -p icegate-common --lib job_baggage`\n- [x] `cargo test -p icegate-ingest --lib shift::pipeline_it_tests`\n(Docker)\n- [x] `cargo test -p icegate-maintain --lib compact`; `cargo test -p\nicegate-maintain --test compaction_e2e_it --test rewrite_it` (Docker)\n- [x] `cargo test -p icegate-console`, including `http_it` and `jobs_it`\n(Docker)\n- [x] `cargo clippy --all-targets -- -D warnings` and `cargo +nightly\nfmt` for common, ingest, maintain and console\n- [ ] Compose stand rebuilt from this branch; the run page and snapshot\npage links are covered by tests only, not yet checked in a browser\n\n\n<!-- This is an auto-generated comment: release notes by coderabbit.ai\n-->\n<!-- coderabbit-ai-generated:v1 -->\n\n## Summary by CodeRabbit\n\n* **New Features**\n* Job run pages show task baggage, including trace IDs, WAL ranges,\ntables, and snapshots. Available references link to related views;\nmissing or unavailable references remain plain text.\n* Snapshot summaries identify the job and task that wrote them, with\nlinks when job listings are available. A new route redirects to a\nspecific task run.\n* Ingestion and compaction snapshots record writer identity and WAL\noffset details for easier attribution.\n* **Bug Fixes**\n* Older queued shift payloads containing the former trace-context field\ncontinue to decode, but the field is ignored.\n* Empty ingestion commits now return an error rather than reporting\nsuccess.\n* Task health now reflects deadlines, and unreachable tasks are not\ntreated as trouble.\n<!-- end of auto-generated comment: release notes by coderabbit.ai -->\n\n---------\n\nCo-authored-by: Sergei Prosvirnin <prosvirnin.s@gmail.com>",
+          "timestamp": "2026-12-08T16:40:09+04:00",
+          "tree_id": "7de446126d6dc6d23b0c2ec4734dab5374e2a3f5",
+          "url": "https://github.com/icegatetech/icegate/commit/fc1889807031809146e6cc9dfcd05dedbb1124fe"
+        },
+        "date": 1796736776196,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "log_stream_queries/simple_selector",
+            "value": 2524606,
+            "range": "± 32888",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "log_stream_queries/multiple_matchers",
+            "value": 2420106,
+            "range": "± 14721",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "log_stream_queries/attribute_access",
+            "value": 2815282,
+            "range": "± 179054",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "log_stream_queries/line_filter_contains",
+            "value": 2475725,
+            "range": "± 32624",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "log_stream_queries/line_filter_regex",
+            "value": 2483801,
+            "range": "± 14434",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "range_aggregations/count_over_time",
+            "value": 4891624,
+            "range": "± 26720",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "range_aggregations/rate",
+            "value": 5012845,
+            "range": "± 91605",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "range_aggregations/bytes_over_time",
+            "value": 5897018,
+            "range": "± 63514",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "range_aggregations_unwrap/sum_over_time_unwrap",
+            "value": 6810258,
+            "range": "± 26962",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "range_aggregations_unwrap/avg_over_time_unwrap",
+            "value": 6836861,
+            "range": "± 428300",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "range_aggregations_unwrap/quantile_over_time",
+            "value": 6814353,
+            "range": "± 33152",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "vector_aggregations/sum_no_grouping",
+            "value": 5212624,
+            "range": "± 96563",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "vector_aggregations/sum_by_single_label",
+            "value": 7646560,
+            "range": "± 53418",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "vector_aggregations/avg_by_multiple_labels",
+            "value": 7656696,
+            "range": "± 106522",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "vector_aggregations/sum_without",
+            "value": 9214271,
+            "range": "± 42791",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "write_performance/small_batches",
+            "value": 2626361597,
+            "range": "± 159066364",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "write_performance/large_batches",
+            "value": 1121001309,
+            "range": "± 8437509",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "write_performance/concurrent_topics",
+            "value": 3864969149,
+            "range": "± 223456190",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "read_performance/list_segments",
+            "value": 3654135,
+            "range": "± 20448",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "read_performance/read_single_segment",
+            "value": 2777403,
+            "range": "± 14108",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "read_performance/list_segments_count",
+            "value": 3652881,
+            "range": "± 64176",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "end_to_end/write_then_read",
+            "value": 2736881173,
+            "range": "± 56021809",
             "unit": "ns/iter"
           }
         ]
