@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796736776426,
+  "lastUpdate": 1798554302122,
   "repoUrl": "https://github.com/icegatetech/icegate",
   "entries": {
     "IceGate Benchmarks": [
@@ -15491,6 +15491,162 @@ window.BENCHMARK_DATA = {
             "name": "end_to_end/write_then_read",
             "value": 2736881173,
             "range": "± 56021809",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "s.prosvirnin@triplecloud.team",
+            "name": "Sergey Prosvirnin",
+            "username": "s-prosvirnin"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "c39fa083e8302f21a1f4092afb895b07aa01d86f",
+          "message": "fix(ingest): include cached tokens in input_tokens of Claude Code spans (#235)\n\n* Bug Fixes\n* Fixed `operations.input_tokens` leaving out cached tokens for Claude\nCode spans without `gen_ai.usage.input_tokens`; rows written earlier are\nnot rewritten.\n* Fixed one Hermes Agent LLM call appearing as two `chat` operations:\nthe `hermes.logical_llm_call` span is now stored with `operation_name` =\n`chain`.\n* Documentation\n* Documented what `input_tokens` includes for each source and how to\nrecognize Claude Code rows written before the change.\n\n<!-- This is an auto-generated comment: release notes by coderabbit.ai\n-->\n\n<!-- coderabbit-ai-generated:v1 -->\n\n## Summary by CodeRabbit\n\n* **New Features**\n* Hermes logical LLM calls are now recorded as chain operations,\nincluding when they lack a corresponding chat operation.\n* Input-token counts for applicable Claude Code spans now include\ncache-read and cache-creation tokens when available.\n* **Documentation**\n* Updated operations documentation to describe recognized spans,\ntoken-count behavior, and how to identify older Claude Code rows that\nmay have incomplete counts.\n\n<!-- end of auto-generated comment: release notes by coderabbit.ai -->",
+          "timestamp": "2026-12-29T17:33:03+04:00",
+          "tree_id": "47f23805146a2ba1a756c44ad1031ba6f38f8714",
+          "url": "https://github.com/icegatetech/icegate/commit/c39fa083e8302f21a1f4092afb895b07aa01d86f"
+        },
+        "date": 1798554301850,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "log_stream_queries/simple_selector",
+            "value": 2288108,
+            "range": "± 80852",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "log_stream_queries/multiple_matchers",
+            "value": 2395611,
+            "range": "± 77638",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "log_stream_queries/attribute_access",
+            "value": 2741127,
+            "range": "± 49955",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "log_stream_queries/line_filter_contains",
+            "value": 2460673,
+            "range": "± 18135",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "log_stream_queries/line_filter_regex",
+            "value": 2439524,
+            "range": "± 8057",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "range_aggregations/count_over_time",
+            "value": 4746816,
+            "range": "± 79723",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "range_aggregations/rate",
+            "value": 4861890,
+            "range": "± 23323",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "range_aggregations/bytes_over_time",
+            "value": 5781034,
+            "range": "± 39410",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "range_aggregations_unwrap/sum_over_time_unwrap",
+            "value": 6693996,
+            "range": "± 140292",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "range_aggregations_unwrap/avg_over_time_unwrap",
+            "value": 6660014,
+            "range": "± 25804",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "range_aggregations_unwrap/quantile_over_time",
+            "value": 6679888,
+            "range": "± 129350",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "vector_aggregations/sum_no_grouping",
+            "value": 5059584,
+            "range": "± 27566",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "vector_aggregations/sum_by_single_label",
+            "value": 7419062,
+            "range": "± 37443",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "vector_aggregations/avg_by_multiple_labels",
+            "value": 7451636,
+            "range": "± 24952",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "vector_aggregations/sum_without",
+            "value": 8920642,
+            "range": "± 36684",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "write_performance/small_batches",
+            "value": 2591678994,
+            "range": "± 169707476",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "write_performance/large_batches",
+            "value": 1104841935,
+            "range": "± 7309281",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "write_performance/concurrent_topics",
+            "value": 3739057352,
+            "range": "± 222114296",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "read_performance/list_segments",
+            "value": 3552002,
+            "range": "± 27006",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "read_performance/read_single_segment",
+            "value": 2714520,
+            "range": "± 18982",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "read_performance/list_segments_count",
+            "value": 3584845,
+            "range": "± 33299",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "end_to_end/write_then_read",
+            "value": 2683083345,
+            "range": "± 68052760",
             "unit": "ns/iter"
           }
         ]
